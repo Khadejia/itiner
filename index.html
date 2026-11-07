@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Itiner · Trip Planner</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Fraunces:opsz,wght@9..144,700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      /* Skip the welcome screen if it was already shown in this tab, or with ?nosplash */
+      try {
+        if (sessionStorage.getItem("itiner:splash") || /[?&]nosplash\b/.test(location.search))
+          document.documentElement.classList.add("no-splash");
+      } catch (e) {}
+    </script>
+    <link rel="stylesheet" href="css/styles.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"
+    />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20200%20200%22%3E%3Ccircle%20cx%3D%22100%22%20cy%3D%22100%22%20r%3D%2296%22%20fill%3D%22%23fff%22/%3E%3Cg%20transform%3D%22translate%28100%20100%29%20scale%281.0%29%20translate%28-100%20-100%29%22%3E%3CclipPath%20id%3D%22c%22%3E%3Ccircle%20cx%3D%22100%22%20cy%3D%22100%22%20r%3D%2284%22/%3E%3C/clipPath%3E%3Ccircle%20cx%3D%22100%22%20cy%3D%22100%22%20r%3D%2284%22%20fill%3D%22%23dcefe5%22/%3E%3Cg%20clip-path%3D%22url%28%23c%29%22%20fill%3D%22%2316805a%22%3E%3Cpath%20d%3D%22M14%2056C18%2040%2034%2028%2052%2024C64%2022%2074%2026%2084%2024C92%2022%2098%2028%2094%2036C90%2044%2084%2048%2082%2056C80%2064%2074%2070%2068%2074C66%2078%2070%2082%2066%2084C62%2086%2058%2082%2054%2078C48%2074%2040%2072%2032%2068C24%2064%2012%2066%2014%2056Z%22/%3E%3Cpath%20d%3D%22M62%2090C70%2086%2080%2090%2086%2098C92%20108%2090%20122%2084%20134C78%20146%2070%20156%2064%20164C60%20168%2054%20162%2054%20152C52%20138%2054%20124%2054%20112C54%20100%2056%2094%2062%2090Z%22/%3E%3Cpath%20d%3D%22M96%2018C106%2012%20118%2016%20116%2026C112%2036%20102%2038%2098%2030C94%2026%2094%2022%2096%2018Z%22/%3E%3Cpath%20d%3D%22M110%2054C112%2046%20120%2042%20128%2042C134%2036%20144%2038%20148%2044C154%2044%20158%2050%20152%2056C150%2062%20144%2062%20140%2060C136%2066%20128%2068%20122%2064C116%2062%20108%2060%20110%2054Z%22/%3E%3Cpath%20d%3D%22M104%2044C108%2040%20112%2044%20110%2050C108%2052%20104%2050%20104%2044Z%22/%3E%3Cpath%20d%3D%22M116%2074C126%2070%20140%2070%20152%2076C160%2084%20158%2096%20154%20106C152%20118%20148%20130%20140%20142C134%20150%20126%20148%20122%20138C118%20126%20120%20112%20116%20100C112%2088%20110%2080%20116%2074Z%22/%3E%3Cpath%20d%3D%22M156%20122C160%20118%20163%20126%20160%20133C157%20134%20155%20128%20156%20122Z%22/%3E%3Cpath%20d%3D%22M154%2044C164%2038%20178%2042%20188%2050C194%2062%20190%2076%20180%2082C170%2086%20160%2082%20156%2074C152%2066%20150%2052%20154%2044Z%22/%3E%3C/g%3E%3Ccircle%20cx%3D%22100%22%20cy%3D%22100%22%20r%3D%2290%22%20fill%3D%22none%22%20stroke%3D%22%231f2326%22%20stroke-width%3D%2210%22/%3E%3C/g%3E%3C/svg%3E"
+    />
+  </head>
+  <body>
+    <div class="stage">
+      <aside class="brand">
+        <div data-seal="240" style="margin-bottom: 6px"></div>
+        <p>Generate a day-by-day trip, edit any stop, and regenerate one day at a time.</p>
+      </aside>
+      <div class="phone">
+        <div
+          class="splash"
+          id="splash"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Welcome to Itiner"
+          tabindex="0"
+        >
+          <div class="splash-seal" data-seal="210" data-notr></div>
+          <div class="splash-text" id="splash-text" data-notr aria-live="polite">
+            <p class="splash-hello" lang="en">Welcome to Itiner</p>
+            <p class="splash-tag" lang="en">Plan it day by day.</p>
+          </div>
+        </div>
+        <section class="screen on" id="s-home">
+          <div class="bar">
+            <span class="logo2" data-mark="42"></span>
+            <h2 class="wm">Itiner</h2>
+            <span style="width: 44px"></span>
+          </div>
+          <div class="pad">
+            <h1 class="big">Where to <em>next?</em></h1>
+            <div class="cbx">
+              <form class="search" onsubmit="return false;">
+                <span data-i="search"></span
+                ><input
+                  id="q"
+                  type="text"
+                  placeholder="Search a destination"
+                  aria-label="Search a destination"
+                  enterkeyhint="go"
+                  role="combobox"
+                  aria-autocomplete="list"
+                  aria-expanded="false"
+                  aria-controls="sgh"
+                  autocomplete="off"
+                  autocapitalize="words"
+                  spellcheck="false"
+                />
+              </form>
+              <ul class="sug hid" id="sgh" role="listbox" aria-label="Place suggestions"></ul>
+            </div>
+            <div id="mine" class="hid">
+              <div class="sh"><h3>Your trips</h3></div>
+              <div id="minelist"></div>
+            </div>
+            <div class="sh">
+              <h3>Popular destinations</h3>
+              <span>Tap to plan</span>
+            </div>
+            <div class="hs" id="pop"></div>
+            <p style="color: var(--mute); margin: 6px 0 0">
+              Type any city and press enter. Tokyo, Paris and Lisbon have hand-picked places.
+            </p>
+          </div>
+        </section>
+        <section class="screen" id="s-plan">
+          <div class="bar">
+            <button class="ib" data-go="home" aria-label="Back" data-i="back"></button>
+            <h2>Plan</h2>
+            <span style="width: 44px"></span>
+          </div>
+          <div class="pad">
+            <h1 class="big" id="pt"></h1>
+            <div id="stays"></div>
+            <button class="btn o s" id="addstay" style="margin-top: 14px">
+              + Add another place
+            </button>
+            <p class="cap" id="tot" style="margin: 10px 0 0"></p>
+            <div class="lb">Pace</div>
+            <div class="chips" id="pace"></div>
+            <div class="lb">Interests</div>
+            <div class="tiles" id="tiles"></div>
+            <p style="margin: 28px 0 0"><button class="btn" id="go">Generate trip</button></p>
+          </div>
+        </section>
+        <section class="screen gen" id="s-gen" aria-live="polite">
+          <div data-seal="150" style="width: 150px; margin: 0 auto 4px"></div>
+          <h2 id="gt"></h2>
+          <div class="mapcard"><div id="gm" style="height: 100%"></div></div>
+          <div class="gpills" id="gd"></div>
+          <div class="pct" id="gn">0%</div>
+          <div id="gst" style="color: var(--mute); margin-top: 6px; font-weight: 700"></div>
+          <ul class="gl" id="gs"></ul>
+        </section>
+        <section class="screen" id="s-trip">
+          <div class="bar">
+            <button class="ib" data-go="home" aria-label="Back" data-i="back"></button>
+            <h2 id="tt"></h2>
+            <span style="width: 44px"></span>
+          </div>
+          <div class="pad">
+            <div class="mapcard">
+              <div id="map" style="height: 100%"></div>
+              <div class="tint" id="tint"></div>
+              <div class="mempty hid" id="mempty">
+                No locations yet. Tap a stop, then Find on map.
+              </div>
+              <div class="mchip" id="mchip"></div>
+              <div class="mbar" id="mbar">
+                <span id="mt"></span>
+                <div class="pb"><i id="mb"></i></div>
+              </div>
+            </div>
+            <div class="trow">
+              <span id="tmeta"></span><button class="btn o s" id="edittrip"></button>
+            </div>
+            <div class="dchips" id="days" role="tablist" aria-label="Days"></div>
+            <div class="dnav">
+              <button class="ib" id="dprev" aria-label="Previous day"></button>
+              <div class="dtt">
+                <h3 id="dt"></h3>
+                <small id="dsub"></small>
+              </div>
+              <button class="ib" id="dnext" aria-label="Next day"></button>
+            </div>
+            <div class="dh">
+              <button class="btn o s" id="alldays">All days</button><span style="flex: 1"></span
+              ><button class="btn o s hid" id="undo"></button
+              ><button class="btn s" id="regen"></button>
+            </div>
+            <div id="rows" class="tl"></div>
+            <button class="add" id="addb"></button>
+            <p style="margin: 16px 0 0"><button class="btn o" id="copy">Copy plan</button></p>
+          </div>
+        </section>
+        <nav class="nav" id="nav" aria-label="Main">
+          <button class="nv on" data-tab="home" data-i="home"></button
+          ><button class="nv" data-tab="trip" data-i="pin"></button>
+        </nav>
+        <div class="ov" id="ov">
+          <div class="sheet" role="dialog" aria-label="Edit stop">
+            <h3 id="sht">Edit stop</h3>
+            <label class="lb" for="ft">Time</label><input class="fld" type="time" id="ft" />
+            <label class="lb" for="fp">Place</label><input class="fld" type="text" id="fp" />
+            <label class="lb" for="fn">Note</label><input class="fld" type="text" id="fn" />
+            <div class="two">
+              <button class="btn o" id="fw">Swap place</button
+              ><button class="btn o" id="ff">Find on map</button>
+            </div>
+            <div class="two">
+              <button class="btn" id="fs">Save</button><button class="btn o" id="fc">Cancel</button>
+            </div>
+            <button class="link" id="fd">Delete stop</button>
+          </div>
+        </div>
+        <div class="ps hid" id="dv" role="dialog" aria-label="All days">
+          <div class="bar">
+            <button class="ib" id="dvb" aria-label="Close"></button>
+            <h2>All days</h2>
+            <span style="width: 44px"></span>
+          </div>
+          <div class="pad" id="dvbody"></div>
+        </div>
+        <div class="ps hid" id="mp" role="dialog" aria-label="Pick a place on the map">
+          <div class="bar">
+            <button class="ib" id="mpb" aria-label="Back"></button>
+            <h2>Pick on map</h2>
+            <span style="width: 44px"></span>
+          </div>
+          <div class="pad">
+            <p class="cap" style="margin: 0 0 10px">Tap the map on the city you want to visit.</p>
+            <div class="mapcard" style="height: 340px">
+              <div id="pm" style="height: 100%"></div>
+            </div>
+            <div class="pcard">
+              <div class="plc" id="mpl">No place chosen yet</div>
+              <button class="btn" id="mpuse" disabled style="margin-top: 12px">
+                Use this place
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="tc">
+          <button
+            class="ib"
+            id="pal"
+            title="Settings"
+            aria-label="Settings"
+            aria-expanded="false"
+            aria-controls="pop2"
+          ></button
+          ><button class="ib" id="mode" title="Light or dark"></button>
+        </div>
+        <div class="pop2 hid" id="pop2" role="dialog" aria-label="Settings">
+          <div class="pl">Theme</div>
+          <div class="sw" id="sw" role="group" aria-label="Color theme"></div>
+          <div class="pl" style="margin-top: 14px">Distance units</div>
+          <div class="useg" id="unitseg" role="group" aria-label="Distance units">
+            <button data-u="km">Kilometers</button><button data-u="mi">Miles</button>
+          </div>
+          <div class="pl" style="margin-top: 14px">Language</div>
+          <div class="useg" id="langseg" role="group" aria-label="Language">
+            <button data-l="en">English</button><button data-l="es">Español</button>
+          </div>
+        </div>
+        <div class="ps hid" id="ps" role="dialog" aria-label="Find a place">
+          <div class="bar">
+            <button class="ib" id="psb" aria-label="Back"></button>
+            <h2 id="pst">Add a stop</h2>
+            <span style="width: 44px"></span>
+          </div>
+          <div class="pad" id="psbody"></div>
+        </div>
+        <div class="toast" id="toast" role="status"></div>
+      </div>
+    </div>
+    <script src="js/data.js"></script>
+    <script src="js/art.js"></script>
+    <script src="js/generator.js"></script>
+    <script src="js/core.js"></script>
+    <script src="js/home.js"></script>
+    <script src="js/plan.js"></script>
+    <script src="js/build.js"></script>
+    <script src="js/trip.js"></script>
+    <script src="js/place-search.js"></script>
+    <script src="js/nearby.js"></script>
+    <script src="js/suggest.js"></script>
+    <script src="js/units.js"></script>
+    <script src="js/sheet.js"></script>
+    <script src="js/theme.js"></script>
+    <script src="js/logo.js"></script>
+    <script src="js/i18n.js"></script>
+    <script src="js/splash.js"></script>
+    <script src="js/main.js"></script>
+  </body>
+</html>
